@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: electric
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    command:
+      - postgres
+      - -c
+      - wal_level=logical
+    ports:
+      - "15432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  electric:
+    image: electricsql/electric:latest
+    ports:
+      - "13000:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/electric
+      ELECTRIC_DATABASE_REQUIRE_SSL: "false"
+      ELECTRIC_SERVICE: "electric"
+      AUTH_MODE: "insecure"
+      ELECTRIC_PROXY_CACHE_MAX_AGE: "1"
+      ELECTRIC_PROXY_CACHE_STALE_AGE: "3"
+      LOG_LEVEL: "debug"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    command: sh -c "sleep 5 && /app/bin/entrypoint"
+
+volumes:
+  postgres_data:

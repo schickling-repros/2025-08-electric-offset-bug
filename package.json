@@ -1,0 +1,14 @@
+{
+  "name": "electric-bug-repro",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Minimal reproduction of Electric not returning existing data with offset=-1",
+  "scripts": {
+    "start": "docker compose up -d && sleep 5 && node repro.js",
+    "stop": "docker compose down",
+    "test": "node repro.js"
+  },
+  "dependencies": {
+    "postgres": "^3.4.5"
+  }
+}
